@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff1f6">
+<title>你是哪种恋爱零食？</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff8ed;color:#34241e;font:16px/1.65 sans-serif}
+  main{width:min(100% - 32px,640px);margin:clamp(24px,8vh,96px) auto}
+  article{background:#fffdf9;border:1px solid #ebd9c6;border-radius:26px;padding:clamp(20px,5vw,48px);box-shadow:0 14px 38px #71442314}
+  h1,h2,p{margin:0 0 16px}
+  h1,h2{font-family:sans-serif;line-height:1.28}
+  h1{font-size:clamp(36px,8vw,60px);letter-spacing:-.045em}
+  h2{font-size:clamp(24px,5vw,34px)}
+  h3{margin:22px 0 6px}
+  .hero{font-size:clamp(42px,11vw,76px);margin-bottom:16px}
+  .note,.progress-label{color:#75584a;font-size:14px}
+  button{font:inherit;cursor:pointer;border-radius:14px;padding:12px 18px;border:1px solid #e6cdb7;background:#fffdf9;color:inherit}
+  button:focus-visible{outline:3px solid #94401e;outline-offset:3px}
+  button:disabled{opacity:.45;cursor:default}
+  .primary{background:#8b381f;border-color:#8b381f;color:white;font-weight:700}
+  .options{display:grid;gap:10px;margin:20px 0}
+  .choice{text-align:left;display:flex;gap:12px;align-items:baseline}
+  .choice:hover,.choice[aria-pressed="true"]{background:#ffe8d3;border-color:#a65b38}
+  .letter{color:#8b381f;font-weight:700}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:24px}
+  progress{display:block;width:100%;height:10px;accent-color:#8b381f;margin:6px 0 24px}
+  blockquote{margin:22px 0 0;padding:16px 20px;background:#fff0df;border-left:4px solid #b96942;border-radius:0 14px 14px 0}
+  footer{text-align:center;margin-top:15px;color:#75584a;font-size:13px}
+  .preview{width:100%;margin-top:16px;border-radius:14px}
+</style>
+<style>
+  :root{--pastel:#eedfff;--tint:#faf4ff;--accent:#653c81;--ink:#352744}
+  body{min-height:100vh;color:var(--ink);background:
+    radial-gradient(ellipse at 12% 12%,#ffddea 0,transparent 48%),
+    radial-gradient(ellipse at 94% 30%,#d8f4ed 0,transparent 43%),
+    linear-gradient(140deg,#fff7ef,#f3eaff 72%,#ffedf4)}
+  article{background:#fffdff;border-color:#eaddec;border-radius:32px;box-shadow:0 18px 48px #7551921c}
+  .note,.progress-label,footer{color:#695871}
+  .hero{display:flex;justify-content:center;background:var(--tint);border-radius:24px;margin-bottom:22px;padding:9px}
+  .hero canvas{display:block;width:min(100%,440px);height:auto}
+  .cover-hero{padding:4px}
+  .cover-hero canvas{width:100%;max-width:540px}
+  .cover-title{font-family:sans-serif;white-space:nowrap;letter-spacing:-.045em;font-size:clamp(18px,7.65vw,56px)}
+  @media(max-width:400px){.cover-title{margin-inline:-20px;text-align:center}}
+  .cover-intro{color:rgb(255 92 137 / 60%)}
+  .cover-meta{font-size:12px}
+  .cover-title span{color:#a05288}
+  @supports (background-clip:text) {
+    .cover-title span{background:linear-gradient(100deg,#cc648e,#aa70bd 45%,#458e88);background-clip:text;color:transparent}
+  }
+  button{border-color:#ded0ea;background:#fff;box-shadow:0 2px 0 #eadff1}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .primary{background:var(--accent);border-color:var(--accent);color:white}
+  .choice:hover,.choice[aria-pressed="true"]{background:var(--tint);border-color:var(--accent)}
+  .letter{color:var(--accent);background:var(--pastel);border-radius:8px;min-width:25px;text-align:center}
+  progress{accent-color:var(--accent)}
+  blockquote{background:var(--tint);border-color:var(--accent)}
+  a{color:var(--accent)}
+</style>
+<main>
+  <article id="screen"></article>
+  <footer>趣味测试 · 结果反映这次的选择</footer>
+</main>
+<script>
+const questions = [
+  ["你今天办成了一件盼了很久的事。对方做什么，你会最开心？", [
+    "发条语音，具体说出这一路你最不容易的地方。",
+    "把晚上空出来，陪你边走边听你讲完整个过程。",
+    "到家先迎上来，结结实实抱你一下。",
+    "把你原本还要忙的晚饭和收拾都接过去，让你安心庆祝。",
+    "拿出你之前舍不得买的小东西，说今天刚好有理由送你。"], [0,1,2,3,4]],
+  ["对方回家时说今天累坏了。你下意识会做什么？", [
+    "把对方揽过来，让人靠一会儿。",
+    "先接过手上的东西，顺手把今晚剩下的家务做了。",
+    "去楼下买一份对方累的时候最想吃的东西。",
+    "告诉对方，你看到今天那件难事是怎么被扛过去的。",
+    "把自己的事先放一边，问对方想不想从头说说。"], [2,3,4,0,1]],
+  ["周六下午突然空了三个小时。哪种安排最合你心意？", [
+    "一起去平时顾不上逛的小街，走到哪儿算哪儿。",
+    "去二手小店，各自挑一件觉得对方会喜欢的东西。",
+    "把一直不好用的抽屉一起修好，晚上终于能顺手开合。",
+    "窝在沙发上看剧，一集还没播完就靠在一起。",
+    "翻翻你们刚认识时的消息，聊聊当时到底是哪句话让彼此动了心。"], [1,4,3,2,0]],
+  ["你们有个没说出口的小约定。哪件事落空，你最容易记在心上？", [
+    "对方答应帮你取一件重物，最后还是你自己跑了一趟。",
+    "好几天没见，碰面时对方一直在讲事情，连个拥抱都没有。",
+    "好不容易留出的晚饭时间，对方中途又接了好几个工作电话。",
+    "对方出差回来，忘了你托对方留意的那种当地小点心。",
+    "你为一件事费了不少心，对方收到了，却一句反馈也没有。"], [3,2,1,4,0]],
+  ["刚闹完一点别扭，你愿意接住对方的哪种示好？", [
+    "把话说具体，告诉你刚才哪一句没顾及你的感受。",
+    "放一小包你爱吃的零食在手边，给你一点缓冲时间。",
+    "问一句能不能牵你的手，等你点头再靠过来。",
+    "主动把刚才争执里说好要分担的那件事做掉。",
+    "一起出门走一圈，轮流把各自在意的地方讲完。"], [0,4,2,3,1]],
+  ["哪种做法最像你偶尔会有的小别扭？", [
+    "看见对方收藏了一双鞋，差点就下单，后来才想起对方其实更想换个枕头。",
+    "自动把订票、找路线都包了，忙完才发现自己也想有人接手。",
+    "对方昨天夸你很可爱，今天回得短一点，你就开始琢磨语气。",
+    "对方临时改了周末安排，你说好，心里却已经把期待了一周的那顿饭过了一遍。",
+    "想靠近一点，又怕打扰对方，最后在旁边多坐了半天。"], [4,3,0,1,2]],
+  ["对方要去外地一周。分别前，你最自然会做哪件事？", [
+    "看一眼行程，帮对方把容易漏带的充电器和转换插头装好。",
+    "临走前多抱一会儿，能送到哪儿就送到哪儿。",
+    "留一句具体的话，让对方知道你会想念哪件两个人常做的小事。",
+    "提前定个两个人都空的晚上，隔着屏幕一起吃顿饭。",
+    "悄悄塞一包路上爱吃的小零食，让对方到了再发现。"], [3,2,0,1,4]],
+  ["如果只能留下一张最像你们的照片，你会挑哪张？", [
+    "桌上那堆小东西。每一件都便宜，但你记得对方为什么送它。",
+    "一张手写便条。那天很普通，上面却有一句话你一直没舍得扔。",
+    "忙乱的一天结束后，对方提前留好的那碗饭。",
+    "下雨天共撑一把伞，挤得只拍到了两个人的肩膀。",
+    "一个下午就在公园长椅上坐过去了，照片里只有两杯喝空的饮料。"], [4,0,3,2,1]]
+];
+const cards = [
+  ["焦糖爆米花","🍿","一句夸到心里","肯定的话语",
+    "别人说一句「你真好」，你会开心。对方说「你刚才明明也紧张，还记得先问我准备好了没有」，你能记好久。你也擅长把感谢说具体，让人知道自己的那点用心真的有人看见。",
+    "自带语气字幕","昨天还回「好呀！」，今天只回「好」，你已经在脑内给这一个字配了三种读法。真想知道时，直接问一句「你今天是不是有点累？」会比自己猜轻松。",
+    "你夸我一句，我能记三天。你少打一个感叹号，我也会琢磨一会儿。"],
+  ["慢烤栗子","🌰","把时间留给你","专注陪伴",
+    "你很喜欢两个人都能慢下来的时刻。散步、做饭、坐着聊一件没头没尾的事，都能让你觉得亲近。你尤其记得那些对方本来可以去忙别的，却愿意把时间留给你的下午。",
+    "嘴上说改天，心里有日历","对方临时改约，你往往先说「行」，其实你从周一就开始期待了。可以把后半句也说出来：「我有点可惜，我们现在挑个新的时间吧。」",
+    "我说改天也行。我的意思是，你现在选一天。"],
+  ["夹心软糖","🍬","靠过来一点","身体接触",
+    "牵手、靠肩、见面时抱一下，这些小动作很容易让你感到亲近。有些情绪你一时说不顺，两个人愿意坐近一点，你就比较容易慢慢开口。",
+    "想抱一下，先在旁边绕三圈","你怕打扰对方，于是默默等对方发现你想亲近。问一句「我可以抱你一下吗？」既让对方知道你的心意，也给对方留了选择。",
+    "我在你旁边坐了十分钟，其实只是想问，能不能抱一下？"],
+  ["海盐苏打饼","🍘","顺手替你搞定","服务行动",
+    "你表达关心的方式很具体。看到对方腾不出手，你就接一下。听说对方明天一早要出门，你会先把能准备的东西放好。轮到自己时，有人主动分担一件挂在你心上的事，也最能让你觉得被照顾。",
+    "活自己揽，委屈自己攒","刚开始觉得顺手，后来做着做着开始想，怎么还是我？下次可以早点开口：「我来订票，你负责找住的地方，行吗？」",
+    "我嘴上说顺手。忙到第三件的时候，我也想有人顺手帮帮我。"],
+  ["奶皮子酸奶","🥛","我记得你喜欢","有心意的礼物",
+    "你记得别人随口说喜欢哪种果酱，也记得对方看到哪款小摆件时多停了几秒。收到一件恰好对上这些小细节的东西，你往往比收到昂贵礼物更开心。",
+    "惊喜准备太快","对方刚说最近对某个东西感兴趣，你已经开始挑款式。偶尔可以先问一句，再决定要不要把这个灵感变成礼物。",
+    "你随口一提，我已经收藏三款了。你要不先告诉我，你到底想不想要？"]
+];
+const quirksQuestion = 5;
+const screen = document.querySelector("#screen");
+const palettes = [
+  { pastel:"#ffe1b8", tint:"#fff4df", accent:"#8c482c" },
+  { pastel:"#f8d7df", tint:"#fff1f6", accent:"#814652" },
+  { pastel:"#e7d7ff", tint:"#f7efff", accent:"#674088" },
+  { pastel:"#cceee0", tint:"#effbf5", accent:"#29634e" },
+  { pastel:"#d9e9ff", tint:"#eef6ff", accent:"#36588e" }
+];
+let index = 0;
+let answers = [];
+
+function drawSnack(ctx, type, x, y, scale) {
+  const {pastel, accent} = palettes[type];
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  const ellipse = (x, y, w, h, color) => {
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  const shape = (points, color) => {
+    ctx.beginPath();
+    points.forEach(([x,y], i) => i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  const rounded = (x, y, width, height, radius, color) => {
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") ctx.roundRect(x, y, width, height, radius);
+    else ctx.rect(x, y, width, height);
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  ellipse(0, 0, 84, 77, pastel);
+  ellipse(0, 55, 61, 10, "#57406522");
+  if (type === 0) {
+    for (const [kx, ky] of [[-43,-18],[-25,-39],[-8,-31],[7,-51],[25,-35],[44,-20],[-4,-15]]) {
+      ellipse(kx, ky, 17, 15, "#d48240");
+      ellipse(kx-4, ky-5, 12, 10, "#ffe5aa");
+      ellipse(kx+5, ky-8, 9, 8, "#fff1c9");
+    }
+    shape([[-53,-15],[53,-15],[43,52],[-43,52]], "#d4657c");
+    for (const sx of [-34,-10,14,38]) {
+      shape([[sx-7,-15],[sx+4,-15],[sx+3,52],[sx-6,52]], "#fff0df");
+    }
+    rounded(-55,-18,110,9,4,"#f29aa8");
+  } else if (type === 1) {
+    for (const [cx, cy] of [[-32,10],[31,10],[0,-20]]) {
+      ctx.beginPath();
+      ctx.moveTo(cx-34,cy+23);
+      ctx.bezierCurveTo(cx-44,cy+4,cx-24,cy-11,cx,cy-30);
+      ctx.bezierCurveTo(cx+25,cy-15,cx+42,cy+2,cx+34,cy+23);
+      ctx.bezierCurveTo(cx+21,cy+37,cx-22,cy+37,cx-34,cy+23);
+      ctx.fillStyle = "#915047";
+      ctx.fill();
+      ellipse(cx,cy+22,28,10,"#e6a97f");
+      ellipse(cx-13,cy-1,7,12,"#ffc6a4");
+    }
+  } else if (type === 2) {
+    ctx.save();
+    ctx.rotate(-0.19);
+    shape([[-39,0],[-72,-24],[-70,23],[-39,13]], "#8d68c2");
+    shape([[39,0],[72,-24],[70,23],[39,13]], "#8d68c2");
+    ellipse(0, 2, 49, 36, "#af7adc");
+    ellipse(0, -5, 43, 26, "#d6a9fa");
+    ellipse(-16,-17,13,5,"#fae5ff");
+    ellipse(10,6,16,8,"#f9b0c5");
+    ctx.restore();
+  } else if (type === 3) {
+    for (const [offset, angle] of [[-18,-.24],[20,.24]]) {
+      ctx.save();
+      ctx.translate(offset, 4);
+      ctx.rotate(angle);
+      rounded(-34,-45,68,90,12,"#b67c43");
+      rounded(-31,-46,62,85,10,"#efbb74");
+      rounded(-25,-40,50,72,8,"#ffd69a");
+      for (const dx of [-14,0,14]) for (const dy of [-25,-8,9,26]) {
+        ellipse(dx,dy,2.4,2.4,"#aa6e40");
+      }
+      ctx.restore();
+    }
+  } else {
+    shape([[-55,-17],[55,-17],[42,42],[25,53],[-25,53],[-42,42]], "#89a8dd");
+    shape([[-44,-10],[-29,-10],[-20,42],[-34,38]], "#c9ddfa");
+    ellipse(0,-16,57,25,"#5f80b7");
+    ellipse(0,-19,52,20,"#fff9e6");
+    ellipse(6,-19,34,14,"#f1d59b");
+    ellipse(-9,-23,27,9,"#fff4ce");
+    rounded(21,-64,11,39,5,"#bf7d5d");
+    ellipse(26,-64,12,9,"#e5aa85");
+    ellipse(0,23,12,9,"#dbeaff");
+  }
+  for (const [sx,sy] of [[-68,-38],[66,-41],[67,32]]) {
+    shape([[sx,sy-7],[sx+2,sy-2],[sx+7,sy],[sx+2,sy+2],[sx,sy+7],[sx-2,sy+2],[sx-7,sy],[sx-2,sy-2]], accent);
+  }
+  ctx.restore();
+}
+
+function renderArtwork(types) {
+  const canvas = screen.querySelector(".hero canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  if (types.length === 5) {
+    const positions = [[190,127],[480,100],[770,127],[334,335],[626,335]];
+    types.forEach((type, i) => drawSnack(ctx, type, ...positions[i], 1.19));
+    return;
+  }
+  drawSnack(ctx, types[0], 480, 173, 1.64);
+}
+
+function score(response) {
+  const types = response.map((option, i) => questions[i][2][option]);
+  const regular = types.filter((_, i) => i !== quirksQuestion);
+  const scores = cards.map((_, type) => regular.filter(value => value === type).length);
+  const top = Math.max(...scores);
+  const quirkType = types[quirksQuestion];
+  return scores[quirkType] === top ? quirkType : regular.find(type => scores[type] === top);
+}
+
+function show(markup) {
+  screen.innerHTML = markup;
+  screen.querySelector("h1, h2").focus();
+}
+
+function home() {
+  screen.removeAttribute("style");
+  show(`<div class="hero cover-hero"><canvas width="960" height="444" role="img" aria-label="焦糖爆米花、慢烤栗子、夹心软糖、海盐苏打饼和奶皮子酸奶"></canvas></div>
+    <h1 class="cover-title" tabindex="-1">你是哪种<span>恋爱零食</span>？</h1>
+    <p class="cover-intro">有的人把爱说出口，有的人默默记得你爱吃什么。看看你在恋爱中是什么口味，顺便发现一个在恋爱中可能你自己都不知道的小问题</p>
+    <p class="note cover-meta">8 道情境题 · 凭第一反应选</p>
+    <button class="primary" id="start">开始测试</button>`);
+  renderArtwork([0,1,2,3,4]);
+  document.querySelector("#start").onclick = () => {
+    index = 0;
+    answers = Array(questions.length).fill(null);
+    showQuestion();
+  };
+}
+
+function showQuestion() {
+  const [prompt, options] = questions[index];
+  show(`<div class="progress-label">第 ${index + 1} / ${questions.length} 题</div>
+    <progress aria-label="答题进度" value="${index + 1}" max="${questions.length}"></progress>
+    <h2 tabindex="-1">${prompt}</h2>
+    <div class="options">${options.map((option, i) =>
+      `<button class="choice" data-option="${i}" aria-pressed="${answers[index] === i}"><span class="letter">${"ABCDE"[i]}</span><span>${option}</span></button>`
+    ).join("")}</div>
+    <div class="actions"><button id="back">${index ? "上一题" : "返回首页"}</button>
+    <button class="primary" id="next" ${answers[index] === null ? "disabled" : ""}>${index === questions.length - 1 ? "查看结果" : "下一题"}</button></div>`);
+  const choices = [...screen.querySelectorAll(".choice")];
+  const next = screen.querySelector("#next");
+  choices.forEach((button, i) => button.onclick = () => {
+    answers[index] = i;
+    choices.forEach((choice, j) => choice.setAttribute("aria-pressed", String(j === i)));
+    next.disabled = false;
+  });
+  screen.querySelector("#back").onclick = () => {
+    if (index === 0) return home();
+    index--;
+    showQuestion();
+  };
+  next.onclick = () => {
+    if (answers[index] === null) return;
+    if (index === questions.length - 1) return showResult();
+    index++;
+    showQuestion();
+  };
+}
+
+function showResult() {
+  const type = score(answers);
+  const card = cards[type];
+  const [name, , tagline, language, description, quirk, advice, quote] = card;
+  for (const [name, color] of Object.entries(palettes[type])) {
+    screen.style.setProperty("--" + name, color);
+  }
+  show(`<div class="hero" aria-hidden="true"><canvas width="960" height="340"></canvas></div>
+    <p class="note">我的恋爱零食</p><h1 tabindex="-1">${name}</h1><p>${tagline}</p>
+    <h3>爱的语言 · ${language}</h3><p>${description}</p>
+    <h3>我的小毛病 · ${quirk}</h3><p>${advice}</p>
+    <blockquote>“${quote}”</blockquote>
+    <div class="actions"><button id="restart">再测一次</button><button class="primary" id="save">生成分享图</button></div>
+    <div id="export" aria-live="polite"></div>`);
+  renderArtwork([type]);
+  screen.querySelector("#restart").onclick = home;
+  screen.querySelector("#save").onclick = () => exportCard(type);
+}
+
+function exportCard(type) {
+  const [name, , tagline, language, , quirk, , quote] = cards[type];
+  const {pastel, tint, accent} = palettes[type];
+  const target = screen.querySelector("#export");
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 960;
+    canvas.height = 1120;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = pastel;
+    ctx.fillRect(0, 0, 960, 1120);
+    ctx.fillStyle = tint;
+    ctx.fillRect(52, 52, 856, 1016);
+    drawSnack(ctx, type, 480, 193, 1.44);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#352744";
+    ctx.font = '30px sans-serif';
+    ctx.fillText("我的恋爱零食", 480, 325);
+    ctx.font = 'bold 78px sans-serif';
+    ctx.fillText(name, 480, 436);
+    ctx.font = '34px sans-serif';
+    ctx.fillText(tagline, 480, 504);
+    ctx.fillText("爱的语言 · " + language, 480, 620);
+    ctx.fillText("我的小毛病 · " + quirk, 480, 683);
+    ctx.fillStyle = accent;
+    let line = "";
+    let y = 785;
+    for (const char of "“" + quote + "”") {
+      if (ctx.measureText(line + char).width > 700) {
+        ctx.fillText(line, 480, y);
+        y += 52;
+        line = "";
+      }
+      line += char;
+    }
+    ctx.fillText(line, 480, y);
+    ctx.font = '26px sans-serif';
+    ctx.fillText("你是哪种恋爱零食？", 480, 1010);
+    const url = canvas.toDataURL("image/png");
+    target.innerHTML = `<img class="preview" alt="${name}分享图"><p class="note">手机上也可以长按图片保存。</p><a>下载 PNG</a>`;
+    target.querySelector("img").src = url;
+    const link = target.querySelector("a");
+    link.href = url;
+    link.download = name + ".png";
+  } catch {
+    target.textContent = "这次没能生成图片，可以重试，也可以直接截取结果。";
+  }
+}
+
+home();
+</script>
+</html>
